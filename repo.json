@@ -1,0 +1,16 @@
+{
+ "name": "FloatSplit iOS 27",
+ "description": "FloatSplit 0.5.69 的 Jinsb 运行环境兼容性探测模块。当前版本只做安全诊断，不会创建悬浮窗或修改系统行为。",
+ "packages": [
+  {
+   "id": "com.wei.floatsplit.ios27.compat",
+   "name": "FloatSplit iOS 27 Compatibility Probe",
+   "version": "0.1.0",
+   "author": "FloatSplit iOS 27 port",
+   "description": "检查 Jinsb SpringBoard JavaScript 运行时中 FloatSplit 所依赖的关键私有类是否存在。此版本不启用悬浮窗功能。",
+   "section": "Windowing",
+   "file": "packages/com.wei.floatsplit.ios27.compat-0.1.0.json",
+   "sha256": "b9e33b64880408fe3edf795b9977e11de32137848e73625bf06cc57690052533"
+  }
+ ]
+}
