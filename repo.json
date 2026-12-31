@@ -21,6 +21,16 @@
       "section": "Windowing",
       "file": "packages/com.wei.floatsplit.ios27.runtimeprobe-0.2.0.json",
       "sha256": "2353fec510c1dfcd9f3895d9e44caae025adb30395d979babaedb6dfb43a4a7f"
+    },
+    {
+      "id": "com.wei.floatsplit.ios27.nativeport",
+      "name": "FloatSplit iOS 27 Native Port Bootstrap",
+      "version": "0.3.0",
+      "author": "Minke4 / FloatSplit iOS 27 port",
+      "description": "Jinsb 2.1.x 原生 Hook 桥接验证与 iOS 27 Scene 方法检查。默认不安装 Hook，不创建分屏窗口；这是完整分屏移植前的安全验证版本。",
+      "section": "Windowing",
+      "file": "packages/com.wei.floatsplit.ios27.nativeport-0.3.0.json",
+      "sha256": "4b76b46bf3491c280be0b70bb291c9a8d690e051c96a758fa49eee26499ce6bb"
     }
   ]
 }
