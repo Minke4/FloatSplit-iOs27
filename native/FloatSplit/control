@@ -1,0 +1,9 @@
+Package: com.wei.floatsplit.ios27
+Name: FloatSplit iOS 27
+Version: 0.5.69-1
+Architecture: iphoneos-arm64
+Description: FloatSplit 0.5.69 native port for Jinsb / iOS 27
+Maintainer: Minke4
+Author: Minke4
+Section: Tweaks
+Depends: mobilesubstrate
