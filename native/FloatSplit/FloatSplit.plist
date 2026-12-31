@@ -1,0 +1,14 @@
+{
+    Filter = {
+        Bundles = (
+            "com.apple.springboard",
+            "com.apple.cameracaptured",
+            "com.apple.mediaserverd"
+        );
+        Executables = (
+            "SpringBoard",
+            "cameracaptured",
+            "mediaserverd"
+        );
+    };
+}
