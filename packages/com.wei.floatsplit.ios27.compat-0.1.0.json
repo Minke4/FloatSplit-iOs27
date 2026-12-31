@@ -1,0 +1,17 @@
+{
+ "id": "com.wei.floatsplit.ios27.compat",
+ "name": "FloatSplit iOS 27 Compatibility Probe",
+ "version": "0.1.0",
+ "author": "FloatSplit iOS 27 port",
+ "description": "检查 Jinsb SpringBoard JavaScript 运行时中 FloatSplit 所依赖的关键私有类是否存在。此版本不启用悬浮窗功能。",
+ "section": "Windowing",
+ "prefs": [
+  {
+   "key": "logMethods",
+   "title": "记录关键类方法信息",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// FloatSplit iOS 27 / Jinsb compatibility probe\n// Safe by design: no hooks, no view mutations, no process manipulation.\n// Jinsb source runtime executes this script in SpringBoard.\n\nconst requiredClasses = [\n  \"FBScene\",\n  \"FBSceneLayer\",\n  \"FBSceneManager\",\n  \"FBSceneClient\",\n  \"_UIContextLayerHostView\",\n  \"SBApplication\",\n  \"SBApplicationController\",\n  \"SBIconView\",\n  \"SBIconController\",\n  \"SBMainWorkspace\"\n];\n\nconst optionalClasses = [\n  \"SBFluidSwitcherViewController\",\n  \"SBDeckSwitcherViewController\",\n  \"SBIconViewContextMenuView\",\n  \"SBIconViewContextMenuDataProvider\"\n];\n\nfunction classExists(name) {\n  try { return !!cls(name); } catch (_) { return false; }\n}\n\nfunction safeMethodSummary(name) {\n  try {\n    const c = cls(name);\n    if (!c) return \"<missing>\";\n    if (typeof c._shortMethodDescription === \"function\") {\n      return String(c._shortMethodDescription());\n    }\n    return \"class-present; method introspection unavailable\";\n  } catch (e) {\n    return \"introspection-error: \" + String(e);\n  }\n}\n\nfunction runProbe() {\n  log(\"[FloatSplit-iOS27] probe begin\");\n  try {\n    log(\"[FloatSplit-iOS27] device=\" + JSON.stringify(device));\n  } catch (_) {\n    log(\"[FloatSplit-iOS27] device metadata unavailable\");\n  }\n\n  let missingRequired = 0;\n  for (const name of requiredClasses) {\n    const ok = classExists(name);\n    if (!ok) missingRequired++;\n    log(\"[FloatSplit-iOS27] required \" + name + \"=\" + (ok ? \"present\" : \"MISSING\"));\n    if (ok && pref(\"logMethods\")) {\n      log(\"[FloatSplit-iOS27] methods \" + name + \" \" + safeMethodSummary(name));\n    }\n  }\n\n  for (const name of optionalClasses) {\n    const ok = classExists(name);\n    log(\"[FloatSplit-iOS27] optional \" + name + \"=\" + (ok ? \"present\" : \"absent\"));\n  }\n\n  log(\"[FloatSplit-iOS27] camera-daemon-hooks=NOT_TESTED_BY_SPRINGBOARD_SCRIPT\");\n  log(\"[FloatSplit-iOS27] result=\" + (missingRequired === 0 ? \"CLASS_BASELINE_PRESENT\" : \"MISSING_REQUIRED_CLASSES:\" + missingRequired));\n  log(\"[FloatSplit-iOS27] probe end; no system state changed\");\n}\n\nrunProbe();\n"
+}
