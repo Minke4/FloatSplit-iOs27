@@ -1,0 +1,43 @@
+name: Build FloatSplit native package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native/FloatSplit/**"
+      - ".github/workflows/build-floatsplit-native.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check original source is present
+        run: |
+          test -s native/FloatSplit/Tweak.m || {
+            echo "::error::Missing native/FloatSplit/Tweak.m (the original FloatSplit 0.5.69 source must be staged here)."
+            exit 1
+          }
+
+      - name: Install build tools
+        run: brew install ldid dpkg
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+
+      - name: Build rootless package
+        working-directory: native/FloatSplit
+        run: |
+          make package FINALPACKAGE=1
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FloatSplit-iOS27-rootless
+          path: native/FloatSplit/packages/*.deb
+          if-no-files-found: error
