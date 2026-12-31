@@ -1,0 +1,17 @@
+{
+  "id": "com.wei.floatsplit.ios27.runtimeprobe",
+  "name": "FloatSplit iOS 27 Runtime Probe",
+  "version": "0.2.0",
+  "author": "FloatSplit iOS 27 port",
+  "description": "按 FloatSplit 0.5.69 原始源码实际依赖检查 iOS 27 SpringBoard 类。仅诊断，不修改系统状态。",
+  "section": "Windowing",
+  "prefs": [
+    {
+      "key": "logMethods",
+      "title": "记录关键类方法信息",
+      "kind": "switch",
+      "default": false
+    }
+  ],
+  "script": "// FloatSplit iOS 27 runtime compatibility probe v0.2.0\n// Diagnostic only: no hooks, no scene mutations, no launches, no process changes.\n// Checks the classes actually referenced by the FloatSplit 0.5.69 source.\n\nconst requiredClasses = [\n  \"FBScene\",\n  \"FBSceneManager\",\n  \"FBSceneLayerManager\",\n  \"FBSceneLayer\",\n  \"_UIContextLayerHostView\",\n  \"SBApplication\",\n  \"SBApplicationController\",\n  \"SBIconView\",\n  \"SBIconController\",\n  \"SBMainWorkspace\",\n  \"SpringBoard\",\n  \"UIMutableApplicationSceneSettings\"\n];\n\nconst optionalClasses = [\n  \"_UIKeyboardLayerHostView\",\n  \"_UIExternalSceneLayerHostView\",\n  \"SBFluidSwitcherViewController\",\n  \"SBDeckSwitcherViewController\"\n];\n\nfunction classExists(name) {\n  try { return !!cls(name); } catch (_) { return false; }\n}\n\nfunction methodSummary(name) {\n  try {\n    const c = cls(name);\n    if (!c) return \"<missing>\";\n    if (typeof c._shortMethodDescription === \"function\") {\n      let s = String(c._shortMethodDescription());\n      if (s.length > 12000) s = s.slice(0, 12000) + \" …[truncated]\";\n      return s;\n    }\n    return \"class-present; runtime method introspection unavailable\";\n  } catch (e) {\n    return \"introspection-error: \" + String(e);\n  }\n}\n\nfunction runProbe() {\n  log(\"[FloatSplit-iOS27] runtime probe v0.2.0 begin\");\n  try { log(\"[FloatSplit-iOS27] device=\" + JSON.stringify(device)); }\n  catch (_) { log(\"[FloatSplit-iOS27] device metadata unavailable\"); }\n\n  let missing = 0;\n  for (const name of requiredClasses) {\n    const ok = classExists(name);\n    if (!ok) missing++;\n    log(\"[FloatSplit-iOS27] source-required \" + name + \"=\" + (ok ? \"present\" : \"MISSING\"));\n    if (ok && pref(\"logMethods\")) log(\"[FloatSplit-iOS27] methods \" + name + \"\\n\" + methodSummary(name));\n  }\n\n  for (const name of optionalClasses) {\n    const ok = classExists(name);\n    log(\"[FloatSplit-iOS27] source-optional \" + name + \"=\" + (ok ? \"present\" : \"absent\"));\n    if (ok && pref(\"logMethods\")) log(\"[FloatSplit-iOS27] methods \" + name + \"\\n\" + methodSummary(name));\n  }\n\n  log(\"[FloatSplit-iOS27] note=FBSceneClient is not a required class in FloatSplit 0.5.69 source\");\n  log(\"[FloatSplit-iOS27] camera-daemon-hooks=NOT_TESTED_IN_SPRINGBOARD\");\n  log(\"[FloatSplit-iOS27] result=\" + (missing === 0 ? \"SOURCE_CLASS_BASELINE_PRESENT\" : \"SOURCE_REQUIRED_CLASSES_MISSING:\" + missing));\n  log(\"[FloatSplit-iOS27] probe end; no system state changed\");\n}\n\nrunProbe();\n"
+}
